@@ -1,25 +1,20 @@
 import { test, expect } from '@playwright/test';
 
-test('portfolio keeps readable console controls and stable actions across device widths', async ({
+test('home presents the ñandutí portrait, projects, basic facts and stable actions across widths', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 390, 700, 820, 1440]) {
     await page.setViewportSize({ width, height: 960 });
     await page.goto('/');
-    const terminal = page.getByRole('button', { name: 'Terminal', exact: true });
-    await terminal.click();
-    await expect(page.locator('.terminal-command input')).toHaveCSS('font-size', '16px');
-    await expect(terminal).toHaveCSS('min-height', '44px');
+    await expect(page.locator('.home-portrait img')).toBeVisible();
+    await expect(page.locator('.project-row')).toHaveCount(4);
+    await expect(page.locator('.facts > div')).toHaveCount(4);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await expect(page.locator('.denibot-button img')).toHaveCSS('animation-name', 'none');
-    if (width === 700)
-      await page.locator('.dev-console').screenshot({ path: 'audit/portfolio-tablet-console.png' });
-    const primary = page.locator('.devplay-primary');
-    await primary.scrollIntoViewIfNeeded();
-    await expect(primary).toHaveCSS('transform', 'none');
+    const primary = page.locator('.home-hero .button').first();
+    await expect(primary).toHaveCSS('min-height', '50px');
     await primary.hover();
     await expect(primary).toHaveCSS('transform', 'none');
   }
@@ -38,13 +33,13 @@ test('portfolio keeps readable console controls and stable actions across device
   }
 });
 
-test('production home has dev.play, real language routes, indexable metadata and structured data', async ({
+test('production home has real language routes, indexable metadata and structured data', async ({
   page,
   request,
 }) => {
   for (const path of ['/', '/en']) {
     await page.goto(path);
-    await expect(page.locator('.portfolio-site .devplay-hero')).toBeVisible();
+    await expect(page.locator('.portfolio-site .home-hero')).toBeVisible();
     await expect(page.locator('.concept-switcher')).toHaveCount(0);
     await expect(page.locator('meta[name=robots]')).toHaveCount(0);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
@@ -96,7 +91,7 @@ test('case studies share the production navigation and document confirmed owners
   expect(resources.some((url) => /DevPlay-|ConceptSite-|HomeSite-/.test(url))).toBe(false);
   await page.getByRole('link', { name: 'Denilson Arguello', exact: true }).click();
   await expect(page).toHaveURL('http://127.0.0.1:4173/');
-  await expect(page.locator('.devplay-hero')).toBeVisible();
+  await expect(page.locator('.home-hero')).toBeVisible();
 });
 
 test('static home and case studies retain production styling and useful navigation without JavaScript', async ({
@@ -111,7 +106,7 @@ test('static home and case studies retain production styling and useful navigati
     await page.goto(path);
     await expect(page.locator('.portfolio-site')).toHaveCSS(
       'background-color',
-      'rgb(237, 241, 245)',
+      'rgb(241, 244, 236)',
     );
     await expect(page.locator('h1')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

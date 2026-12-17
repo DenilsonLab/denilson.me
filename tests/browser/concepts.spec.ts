@@ -233,15 +233,15 @@ test('proposals have styled static content and working project links without Jav
   await context.close();
 });
 
-test('the main site uses dev.play without loading the Orbit proposal and language navigation preserves the concept', async ({
+test('the main site loads neither proposal and language navigation preserves the concept', async ({
   page,
 }) => {
   const resources: string[] = [];
   page.on('request', (request) => resources.push(request.url()));
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Mostrar teléfono' })).toBeAttached();
-  await expect(page.locator('.portfolio-site .devplay-hero')).toBeVisible();
-  expect(resources.some((url) => /ConceptSite-/.test(url))).toBe(false);
+  await expect(page.locator('.portfolio-site .home-lace')).toBeVisible();
+  expect(resources.some((url) => /ConceptSite-|DevPlay-/.test(url))).toBe(false);
   for (const path of ['/conceptos', '/conceptos/orbita']) {
     await page.goto(path);
     await page.getByRole('link', { name: 'English', exact: true }).click();

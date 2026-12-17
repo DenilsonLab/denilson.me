@@ -98,7 +98,7 @@ export function ProjectPage({ project, language }: { project: Project; language:
           className="case-next"
           aria-label={language === 'es' ? 'Siguiente proyecto' : 'Next project'}
         >
-          <p>{language === 'es' ? 'SIGUE EXPLORANDO' : 'KEEP EXPLORING'}</p>
+          <p>{language === 'es' ? 'Siguiente proyecto' : 'Next project'}</p>
           <a href={projectPath(next.slug, language)}>
             {next.name}
             <ArrowRight size={25} aria-hidden="true" />
