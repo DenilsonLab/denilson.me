@@ -1,8 +1,17 @@
-import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
+import {
+  ArrowUpRight,
+  ChatsCircle,
+  EnvelopeSimple,
+  GithubLogo,
+  LinkedinLogo,
+  LockSimple,
+  Receipt,
+  Wallet,
+  type Icon,
+} from '@phosphor-icons/react';
 import { SiteLayout } from './layout/SiteLayout';
 import { ContactSection } from './components/sections/ContactSection';
-import { Nanduti } from './components/common/Nanduti';
-import { ProjectArt } from './components/projects/ProjectArt';
 import { projects } from './data/projects';
 import { site } from './config/site';
 import { translations } from './utils/translations';
@@ -10,149 +19,244 @@ import { profilePath, projectPath, type Page } from './utils/routes';
 
 const copy = {
   es: {
-    hello: 'Hola, soy Denilson.',
     intro:
-      'Desarrollador web en Paraguay. Hago sitios WordPress y herramientas a medida con PHP, React y Node.js, pensadas para que el día a día sea más simple.',
-    see: 'Ver proyectos',
+      'Desarrollo web desde Paraguay. Sitios WordPress y herramientas a medida con PHP, React y Node.js.',
+    projects: 'Proyectos',
+    private: 'privado',
     write: 'Escribirme',
-    projectsTitle: 'Proyectos',
-    projectsIntro: 'Dos sitios públicos y dos herramientas de uso personal.',
-    aboutTitle: 'Sobre mí',
-    based: 'Desde',
-    basedValue: 'Paraguay, UTC−3',
-    tools: 'Trabajo con',
-    team: 'Equipo',
-    study: 'Formación',
-    profile: 'Ver el perfil completo',
-    lace: 'El ñandutí, encaje paraguayo cuyo nombre en guaraní significa tela de araña: una web hecha a mano.',
+    email: 'Correo',
+    profile: 'Perfil completo',
+    clock: 'en Asunción',
+    portrait: 'Denilson Arguello',
   },
   en: {
-    hello: 'Hi, I’m Denilson.',
     intro:
-      'Web developer in Paraguay. I build WordPress sites and custom tools with PHP, React and Node.js, made to keep everyday work simple.',
-    see: 'See projects',
+      'Web development from Paraguay. WordPress sites and custom tools built with PHP, React and Node.js.',
+    projects: 'Projects',
+    private: 'private',
     write: 'Write to me',
-    projectsTitle: 'Projects',
-    projectsIntro: 'Two public websites and two tools for personal use.',
-    aboutTitle: 'About me',
-    based: 'Based in',
-    basedValue: 'Paraguay, UTC−3',
-    tools: 'I work with',
-    team: 'Team',
-    study: 'Education',
-    profile: 'See the full profile',
-    lace: 'Ñandutí, a Paraguayan lace whose Guaraní name means spider web: a web made by hand.',
+    email: 'Email',
+    profile: 'Full profile',
+    clock: 'in Asunción',
+    portrait: 'Denilson Arguello',
   },
 };
+const privateIcons: Record<string, Icon> = { accounty: Wallet, 'invoicegen-pro': Receipt };
+
+const subscribeClock = (notify: () => void) => {
+  const timer = window.setInterval(notify, 15000);
+  return () => window.clearInterval(timer);
+};
+const asuncion = new Intl.DateTimeFormat('es-PY', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'America/Asuncion',
+});
+const clientTime = () => asuncion.format(new Date());
+const serverTime = () => '';
+
+function LocalClock({ label }: { label: string }) {
+  const time = useSyncExternalStore(subscribeClock, clientTime, serverTime);
+  const [hours, minutes] = time.split(':');
+  return (
+    <p className="home-clock">
+      <span className="clock-dot" aria-hidden="true" />
+      {time ? (
+        <>
+          <time>
+            {hours}
+            <span className="clock-colon">:</span>
+            {minutes}
+          </time>{' '}
+          {label}
+        </>
+      ) : (
+        'Paraguay'
+      )}
+    </p>
+  );
+}
+
+function Name() {
+  const words = ['Denilson', 'Arguello'];
+  let index = 0;
+  return (
+    <h1 className="home-name">
+      <span className="visually-hidden">Denilson Arguello</span>
+      <span aria-hidden="true">
+        {words.map((word) => (
+          <span className="name-word" key={word}>
+            {[...word].map((letter) => (
+              <span className="name-letter" style={{ '--i': index++ } as never} key={index}>
+                {letter}
+              </span>
+            ))}
+          </span>
+        ))}
+      </span>
+    </h1>
+  );
+}
 
 export function HomeSite({ page }: { page: Page }) {
   const language = page.language;
   const c = copy[language];
   const t = translations[language];
-  return (
-    <SiteLayout page={page}>
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-hero-text">
-          <h1 id="home-title">{c.hello}</h1>
-          <p>{c.intro}</p>
-          <div className="actions">
-            <a className="button" href="#proyectos">
-              {c.see}
-            </a>
-            <a className="button button-secondary" href="#contacto">
-              {c.write}
-            </a>
-          </div>
-        </div>
-        <figure className="home-portrait">
-          <Nanduti hole={27} className="home-lace" />
-          <img
-            src="/profile-448.webp"
-            srcSet="/profile-224.webp 224w, /profile-448.webp 448w"
-            sizes="(min-width: 900px) 240px, 45vw"
-            width="448"
-            height="448"
-            alt="Denilson Arguello"
-          />
-          <figcaption>{c.lace}</figcaption>
-        </figure>
-      </section>
+  const [active, setActive] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
 
-      <section id="proyectos" className="home-projects" aria-labelledby="projects-title">
-        <header className="home-section-head">
-          <h2 id="projects-title">{c.projectsTitle}</h2>
-          <p>{c.projectsIntro}</p>
-        </header>
-        <ul className="project-list">
-          {projects.map((project) => (
-            <li key={project.id} className={'project-row is-' + project.visibility}>
-              <a
-                className="project-row-art"
-                href={projectPath(project.slug, language)}
-                tabIndex={-1}
+  useEffect(() => {
+    function closeContact(event: KeyboardEvent) {
+      if (event.key === 'Escape' && window.location.hash === '#contacto') {
+        window.location.hash = '';
+        document.querySelector<HTMLElement>('.home-write')?.focus();
+      }
+    }
+    document.addEventListener('keydown', closeContact);
+    return () => document.removeEventListener('keydown', closeContact);
+  }, []);
+
+  function follow(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse') return;
+    const { clientX, clientY } = event;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const element = root.current;
+      if (!element) return;
+      const x = clientX / window.innerWidth - 0.5;
+      const y = clientY / window.innerHeight - 0.5;
+      element.style.setProperty('--mx', clientX + 'px');
+      element.style.setProperty('--my', clientY + 'px');
+      element.style.setProperty('--tx', x.toFixed(3));
+      element.style.setProperty('--ty', y.toFixed(3));
+    });
+  }
+
+  const links: { href: string; label: string; icon: Icon; external?: boolean }[] = [
+    { href: 'mailto:' + site.email, label: c.email, icon: EnvelopeSimple },
+    { href: site.github, label: 'GitHub', icon: GithubLogo, external: true },
+    { href: site.linkedin, label: 'LinkedIn', icon: LinkedinLogo, external: true },
+  ];
+
+  return (
+    <SiteLayout page={page} footer={false}>
+      <div className="home" ref={root} onPointerMove={follow} data-active={active ?? undefined}>
+        <div className="home-glow" aria-hidden="true" />
+        <div className="home-stage">
+          <figure className={'home-portrait' + (active ? ' is-away' : '')}>
+            <img
+              className="portrait-duo"
+              src="/profile-duo-448.webp"
+              srcSet="/profile-duo-224.webp 224w, /profile-duo-448.webp 448w"
+              sizes="(min-width: 900px) 360px, 40vw"
+              width="448"
+              height="448"
+              alt={c.portrait}
+            />
+            <img
+              className="portrait-color"
+              src="/profile-448.webp"
+              srcSet="/profile-224.webp 224w, /profile-448.webp 448w"
+              sizes="(min-width: 900px) 360px, 40vw"
+              width="448"
+              height="448"
+              alt=""
+              aria-hidden="true"
+            />
+          </figure>
+          {projects.map((project) => {
+            const PrivateIcon = privateIcons[project.id] ?? LockSimple;
+            return (
+              <div
+                key={project.id}
+                className={'home-preview' + (active === project.id ? ' is-shown' : '')}
                 aria-hidden="true"
               >
-                <ProjectArt project={project} language={language} />
-              </a>
-              <div className="project-row-text">
-                <h3>
-                  <a href={projectPath(project.slug, language)}>{project.name}</a>
-                </h3>
-                <p className="project-tagline">{project.tagline[language]}</p>
-                <p>{project.description[language]}</p>
-                <p className="project-stack">{project.stack.join(', ')}</p>
-                {project.url ? (
-                  <a
-                    className="text-link"
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t.projects.visit}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
+                {project.image ? (
+                  <img
+                    src={`/projects/${project.slug}-cover-480.webp`}
+                    width="480"
+                    height="280"
+                    alt=""
+                    loading="lazy"
+                  />
                 ) : (
-                  <p className="project-private">{t.projects.private}</p>
+                  <div className="preview-private">
+                    <PrivateIcon size={64} weight="duotone" />
+                    <span>
+                      <LockSimple size={14} weight="bold" />
+                      {t.projects.private}
+                    </span>
+                  </div>
                 )}
+                <p>{project.tagline[language]}</p>
               </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+            );
+          })}
+        </div>
 
-      <section className="home-about" aria-labelledby="about-title">
-        <header className="home-section-head">
-          <h2 id="about-title">{c.aboutTitle}</h2>
-          <p>{t.about.intro}</p>
-        </header>
-        <dl className="facts">
-          <div>
-            <dt>{c.based}</dt>
-            <dd>{c.basedValue}</dd>
-          </div>
-          <div>
-            <dt>{c.tools}</dt>
-            <dd>PHP, WordPress, React, Node.js</dd>
-          </div>
-          <div>
-            <dt>{c.team}</dt>
-            <dd>
-              <a href={site.team} target="_blank" rel="noopener noreferrer">
-                OnlineHelp
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>{c.study}</dt>
-            <dd>SNPP, 2017</dd>
-          </div>
-        </dl>
-        <a className="text-link" href={profilePath(language)}>
-          {c.profile}
-        </a>
-      </section>
+        <div className="home-text">
+          <Name />
+          <p className="home-intro">{c.intro}</p>
 
-      <ContactSection t={t} />
+          <nav className="home-projects" aria-labelledby="home-projects-title">
+            <h2 id="home-projects-title">{c.projects}</h2>
+            <ul>
+              {projects.map((project, index) => (
+                <li key={project.id} style={{ '--i': index } as never}>
+                  <a
+                    href={projectPath(project.slug, language)}
+                    onPointerEnter={() => setActive(project.id)}
+                    onPointerLeave={() => setActive(null)}
+                    onFocus={() => setActive(project.id)}
+                    onBlur={() => setActive(null)}
+                  >
+                    <span className="project-name">{project.name}</span>
+                    {project.visibility === 'private' ? (
+                      <span className="project-flag">{c.private}</span>
+                    ) : null}
+                    <ArrowUpRight
+                      className="project-arrow"
+                      size={18}
+                      weight="bold"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="home-actions">
+            <a className="home-write" href="#contacto">
+              <ChatsCircle size={22} weight="duotone" aria-hidden="true" />
+              {c.write}
+            </a>
+            <ul className="home-links">
+              {links.map(({ href, label, icon: LinkIcon, external }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    aria-label={label}
+                    data-label={label}
+                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    <LinkIcon size={22} weight="duotone" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="home-meta">
+            <LocalClock label={c.clock} />
+            <a href={profilePath(language)}>{c.profile}</a>
+          </div>
+        </div>
+      </div>
+      <ContactSection t={t} closeHref="#" />
     </SiteLayout>
   );
 }

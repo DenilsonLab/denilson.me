@@ -1,25 +1,35 @@
 import { test, expect } from '@playwright/test';
 
-test('home presents the ñandutí portrait, projects, basic facts and stable actions across widths', async ({
-  page,
-}) => {
+test('home fits one screen without scrolling and previews projects on hover', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [320, 390, 700, 820, 1440]) {
-    await page.setViewportSize({ width, height: 960 });
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [820, 1180],
+    [1280, 720],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
     await page.goto('/');
-    await expect(page.locator('.home-portrait img')).toBeVisible();
-    await expect(page.locator('.project-row')).toHaveCount(4);
-    await expect(page.locator('.facts > div')).toHaveCount(4);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
-    const primary = page.locator('.home-hero .button').first();
-    await expect(primary).toHaveCSS('min-height', '50px');
-    await primary.hover();
-    await expect(primary).toHaveCSS('transform', 'none');
+    await expect(page.locator('.home-portrait img').first()).toBeVisible();
+    await expect(page.locator('.home-projects a')).toHaveCount(4);
+    expect(
+      await page.evaluate(() => [
+        document.documentElement.scrollWidth <= innerWidth,
+        document.documentElement.scrollHeight <= innerHeight,
+      ]),
+      `${width}x${height}`,
+    ).toEqual([true, true]);
+    for (const target of [page.locator('.home-write'), page.locator('.home-links a').first()])
+      expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.locator('.home-projects a').filter({ hasText: 'Qlinnt' }).hover();
+  await expect(page.locator('.home-preview.is-shown')).toContainText('Revisión de calidad');
+  await expect(page.locator('.home-portrait')).toHaveClass(/is-away/);
   for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 960 });
+    await page.setViewportSize({ width, height: 900 });
     for (const [slug, path] of [
       ['home', '/'],
       ['projects', '/proyectos'],
@@ -33,13 +43,25 @@ test('home presents the ñandutí portrait, projects, basic facts and stable act
   }
 });
 
+test('contact opens as a sheet over the home and closes with Escape', async ({ page }) => {
+  await page.goto('/');
+  const sheet = page.locator('#contacto');
+  await expect(sheet).toBeHidden();
+  await page.getByRole('link', { name: 'Escribirme' }).click();
+  await expect(sheet).toBeVisible();
+  await expect(page.getByLabel('Tu nombre', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(page.locator('.home-write')).toBeFocused();
+});
+
 test('production home has real language routes, indexable metadata and structured data', async ({
   page,
   request,
 }) => {
   for (const path of ['/', '/en']) {
     await page.goto(path);
-    await expect(page.locator('.portfolio-site .home-hero')).toBeVisible();
+    await expect(page.locator('.portfolio-site .home')).toBeVisible();
     await expect(page.locator('.concept-switcher')).toHaveCount(0);
     await expect(page.locator('meta[name=robots]')).toHaveCount(0);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
@@ -91,7 +113,7 @@ test('case studies share the production navigation and document confirmed owners
   expect(resources.some((url) => /DevPlay-|ConceptSite-|HomeSite-/.test(url))).toBe(false);
   await page.getByRole('link', { name: 'Denilson Arguello', exact: true }).click();
   await expect(page).toHaveURL('http://127.0.0.1:4173/');
-  await expect(page.locator('.home-hero')).toBeVisible();
+  await expect(page.locator('.home')).toBeVisible();
 });
 
 test('static home and case studies retain production styling and useful navigation without JavaScript', async ({
@@ -106,7 +128,7 @@ test('static home and case studies retain production styling and useful navigati
     await page.goto(path);
     await expect(page.locator('.portfolio-site')).toHaveCSS(
       'background-color',
-      'rgb(241, 244, 236)',
+      'rgb(238, 234, 246)',
     );
     await expect(page.locator('h1')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

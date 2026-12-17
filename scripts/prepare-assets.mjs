@@ -15,5 +15,6 @@ for (const size of [80, 160, 224]) {
     .webp({ quality: 85 })
     .toFile('public/profile-' + size + '.webp');
 }
+await import('./prepare-portrait.mjs');
 await import('./prepare-brand.mjs');
 console.log('Prepared responsive portraits, project images and brand assets.');

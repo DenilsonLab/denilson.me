@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 import type { Project } from '@/data/projects';
 import type { Language } from '@/utils/translations';
 import { translations } from '@/utils/translations';

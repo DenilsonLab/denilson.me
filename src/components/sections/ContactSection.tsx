@@ -1,5 +1,13 @@
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
-import { Mail, Phone, Copy, ExternalLink, MapPin } from 'lucide-react';
+import {
+  ArrowSquareOut,
+  Copy,
+  EnvelopeSimple,
+  MapPin,
+  PaperPlaneTilt,
+  PhoneCall,
+  X,
+} from '@phosphor-icons/react';
 import { site } from '@/config/site';
 import { draftText, mailtoUrl } from '@/utils/contact';
 import type { Translations } from '@/utils/translations';
@@ -11,7 +19,7 @@ function PhoneContact({ t }: { t: Translations }) {
   const [revealed, setRevealed] = useState(false);
   return (
     <div className="contact-item">
-      <Phone aria-hidden="true" />
+      <PhoneCall weight="duotone" aria-hidden="true" />
       <div>
         <h3>{t.contact.phone}</h3>
         {revealed ? (
@@ -25,7 +33,7 @@ function PhoneContact({ t }: { t: Translations }) {
     </div>
   );
 }
-export function ContactSection({ t }: { t: Translations }) {
+export function ContactSection({ t, closeHref }: { t: Translations; closeHref?: string }) {
   const hydrated = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const [draft, setDraft] = useState({ name: '', email: '', message: '' });
   const [prepared, setPrepared] = useState(false);
@@ -51,11 +59,20 @@ export function ContactSection({ t }: { t: Translations }) {
   return (
     <section id="contacto" className="section section-alt">
       <div className="content">
+        {closeHref ? (
+          <a
+            className="contact-close"
+            href={closeHref}
+            aria-label={t.language === 'English' ? 'Cerrar contacto' : 'Close contact'}
+          >
+            <X size={22} weight="bold" aria-hidden="true" />
+          </a>
+        ) : null}
         <SectionHeader title={t.contact.title} subtitle={t.contact.subtitle} />
         <div className="contact-grid">
           <div className="contact-info">
             <div className="contact-item">
-              <Mail aria-hidden="true" />
+              <EnvelopeSimple weight="duotone" aria-hidden="true" />
               <div>
                 <h3>{t.contact.email}</h3>
                 <a href={'mailto:' + site.email}>{site.email}</a>
@@ -63,7 +80,7 @@ export function ContactSection({ t }: { t: Translations }) {
             </div>
             <PhoneContact t={t} />
             <div className="contact-item">
-              <MapPin aria-hidden="true" />
+              <MapPin weight="duotone" aria-hidden="true" />
               <div>
                 <h3>{t.location}</h3>
                 <p>UTC−3</p>
@@ -121,7 +138,7 @@ export function ContactSection({ t }: { t: Translations }) {
                   />
                 </div>
                 <button className="button" type="submit">
-                  <Mail size={18} aria-hidden="true" />
+                  <PaperPlaneTilt size={18} weight="duotone" aria-hidden="true" />
                   {t.contact.formTitle}
                 </button>
               </fieldset>
@@ -132,10 +149,10 @@ export function ContactSection({ t }: { t: Translations }) {
                 <div className="actions">
                   <a className="button" href={mailtoUrl(site.email, t.contact.subject, draft)}>
                     {t.contact.submit}
-                    <ExternalLink size={16} aria-hidden="true" />
+                    <ArrowSquareOut size={16} weight="bold" aria-hidden="true" />
                   </a>
                   <button className="button button-secondary" type="button" onClick={copy}>
-                    <Copy size={16} aria-hidden="true" />
+                    <Copy size={16} weight="duotone" aria-hidden="true" />
                     {t.contact.copy}
                   </button>
                 </div>

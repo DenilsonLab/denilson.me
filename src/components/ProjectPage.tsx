@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, LockKeyhole } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, LockSimple } from '@phosphor-icons/react';
 import { projects, type Project } from '@/data/projects';
 import { caseJourney, caseChallenge } from '@/data/caseStudies';
 import { translations, type Language } from '@/utils/translations';
@@ -85,7 +85,7 @@ export function ProjectPage({ project, language }: { project: Project; language:
         )}
         {project.visibility === 'private' && (
           <aside className="privacy-panel">
-            <LockKeyhole size={20} aria-hidden="true" />
+            <LockSimple size={20} weight="duotone" aria-hidden="true" />
             <p>{t.privateNote}</p>
           </aside>
         )}
