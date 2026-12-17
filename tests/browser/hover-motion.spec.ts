@@ -7,13 +7,13 @@ test('secondary buttons keep a light background and dark text on hover and keybo
     await page.goto(path);
     const button = page.locator('.case-detail .button-secondary');
     await button.hover();
-    await expect(button).toHaveCSS('background-color', 'rgb(251, 252, 248)');
-    await expect(button).toHaveCSS('color', 'rgb(29, 52, 40)');
+    await expect(button).toHaveCSS('background-color', 'rgb(250, 248, 254)');
+    await expect(button).toHaveCSS('color', 'rgb(31, 22, 54)');
     await button.focus();
     await page.mouse.move(0, 0);
     await expect(button).toBeFocused();
-    await expect(button).toHaveCSS('background-color', 'rgb(251, 252, 248)');
-    await expect(button).toHaveCSS('color', 'rgb(29, 52, 40)');
+    await expect(button).toHaveCSS('background-color', 'rgb(250, 248, 254)');
+    await expect(button).toHaveCSS('color', 'rgb(31, 22, 54)');
   }
 });
 
@@ -28,7 +28,7 @@ test('motion is available by default without a switch and honors the device pref
       ? ['.nucleus-ring', 'nucleus-turn']
       : path.startsWith('/conceptos')
         ? ['.denibot-button img', /bot-hello/]
-        : ['.home-lace', 'lace-weave'];
+        : ['.name-letter >> nth=0', 'letter-in'];
     const animated = page.locator(selector as string);
     await expect(animated).toHaveCSS('animation-name', name);
     if (path === '/conceptos') {

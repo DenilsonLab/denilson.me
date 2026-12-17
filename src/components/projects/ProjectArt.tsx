@@ -1,7 +1,6 @@
-import { LockKeyhole } from 'lucide-react';
+import { LockSimple, Receipt, Wallet } from '@phosphor-icons/react';
 import type { Project } from '@/data/projects';
 import { translations, type Language } from '@/utils/translations';
-import { Nanduti, projectThreads } from '../common/Nanduti';
 export function ProjectArt({
   project,
   language,
@@ -11,11 +10,9 @@ export function ProjectArt({
   language: Language;
   priority?: boolean;
 }) {
-  const colors = projectThreads[project.id] ?? ['fucsia', 'sol', 'rio'];
   if (project.image)
     return (
-      <figure className={'project-frame thread-' + colors[0]}>
-        <Nanduti colors={colors} detail="simple" className="project-frame-lace" />
+      <figure className="project-frame">
         <img
           className="project-image"
           src={project.image}
@@ -29,15 +26,16 @@ export function ProjectArt({
         />
       </figure>
     );
+  const Icon = project.id === 'accounty' ? Wallet : Receipt;
   return (
     <div
-      className={'project-art thread-' + colors[0]}
+      className="project-art"
       role="img"
       aria-label={project.name + '. ' + translations[language].projects.privacyCaption}
     >
-      <Nanduti colors={colors} />
+      <Icon size={84} weight="duotone" aria-hidden="true" />
       <small>
-        <LockKeyhole size={14} aria-hidden="true" />
+        <LockSimple size={14} weight="bold" aria-hidden="true" />
         {translations[language].projects.private}
       </small>
     </div>

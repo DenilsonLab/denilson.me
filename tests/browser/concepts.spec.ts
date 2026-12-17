@@ -239,8 +239,8 @@ test('the main site loads neither proposal and language navigation preserves the
   const resources: string[] = [];
   page.on('request', (request) => resources.push(request.url()));
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Mostrar teléfono' })).toBeAttached();
-  await expect(page.locator('.portfolio-site .home-lace')).toBeVisible();
+  await expect(page.locator('#contacto .text-button')).toHaveText('Mostrar teléfono');
+  await expect(page.locator('.portfolio-site .home-name')).toBeVisible();
   expect(resources.some((url) => /ConceptSite-|DevPlay-/.test(url))).toBe(false);
   for (const path of ['/conceptos', '/conceptos/orbita']) {
     await page.goto(path);

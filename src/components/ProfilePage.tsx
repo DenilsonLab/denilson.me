@@ -1,4 +1,4 @@
-import { Printer, ArrowUpRight } from 'lucide-react';
+import { Printer, ArrowUpRight } from '@phosphor-icons/react';
 import { site } from '@/config/site';
 import { projects } from '@/data/projects';
 import { projectPath } from '@/utils/routes';
@@ -22,7 +22,7 @@ export function ProfilePage({ language }: { language: Language }) {
           type="button"
           onClick={() => window.print()}
         >
-          <Printer size={18} aria-hidden="true" />
+          <Printer size={18} weight="duotone" aria-hidden="true" />
           {t.about.print}
         </button>
         <section>
