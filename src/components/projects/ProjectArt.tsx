@@ -1,6 +1,7 @@
-import { LockKeyhole, WalletCards, ReceiptText } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import type { Project } from '@/data/projects';
 import { translations, type Language } from '@/utils/translations';
+import { Nanduti, projectThreads } from '../common/Nanduti';
 export function ProjectArt({
   project,
   language,
@@ -10,30 +11,31 @@ export function ProjectArt({
   language: Language;
   priority?: boolean;
 }) {
+  const colors = projectThreads[project.id] ?? ['fucsia', 'sol', 'rio'];
   if (project.image)
     return (
-      <img
-        className="project-image"
-        style={{ viewTransitionName: 'project-' + project.slug }}
-        src={project.image}
-        srcSet={`/projects/${project.slug}-cover-480.webp 480w, /projects/${project.slug}-cover-800.webp 800w, ${project.image} 1200w`}
-        sizes="(max-width: 760px) 90vw, 48vw"
-        alt={project.name + ' — ' + project.tagline[language]}
-        width="1200"
-        height="700"
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-      />
+      <figure className={'project-frame thread-' + colors[0]}>
+        <Nanduti colors={colors} detail="simple" className="project-frame-lace" />
+        <img
+          className="project-image"
+          src={project.image}
+          srcSet={`/projects/${project.slug}-cover-480.webp 480w, /projects/${project.slug}-cover-800.webp 800w, ${project.image} 1200w`}
+          sizes="(max-width: 760px) 90vw, 56vw"
+          alt={project.name + ': ' + project.tagline[language]}
+          width="1200"
+          height="700"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      </figure>
     );
-  const Icon = project.id === 'accounty' ? WalletCards : ReceiptText;
   return (
     <div
-      className={'project-art art-' + project.id}
+      className={'project-art thread-' + colors[0]}
       role="img"
       aria-label={project.name + '. ' + translations[language].projects.privacyCaption}
     >
-      <Icon size={72} strokeWidth={1.2} aria-hidden="true" />
-      <span>{project.name}</span>
+      <Nanduti colors={colors} />
       <small>
         <LockKeyhole size={14} aria-hidden="true" />
         {translations[language].projects.private}

@@ -7,7 +7,7 @@ const template = await fs.readFile(path.join(root, 'index.html'), 'utf8');
 const assetNames = await fs.readdir(path.join(root, 'assets'));
 const manifest = JSON.parse(await fs.readFile(path.join(root, '.vite/manifest.json'), 'utf8'));
 const font = assetNames.find(
-  (name) => name.startsWith('bricolage-grotesque-latin-wght-normal') && name.endsWith('.woff2'),
+  (name) => name.startsWith('familjen-grotesk-latin-wght-normal') && name.endsWith('.woff2'),
 );
 function pageStyles(entry, visited = new Set(), styles = new Set()) {
   if (visited.has(entry)) return styles;

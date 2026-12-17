@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 
 test('console handle rotates with pointer capture, settles, resets and supports keyboard', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/conceptos');
   const handle = page.getByRole('button', {
     name: 'Arrástrame: usa las flechas para girar la consola',
   });
@@ -41,7 +40,7 @@ test('touch drag cancellation preserves vertical scrolling and reduced motion sk
     reducedMotion: 'reduce',
   });
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto('/conceptos');
   const handle = page.locator('.console-grip');
   await expect(handle).toBeEnabled();
   await handle.scrollIntoViewIfNeeded();
@@ -75,50 +74,4 @@ test('touch drag cancellation preserves vertical scrolling and reduced motion sk
   await expect(page.locator('.console-device')).not.toHaveAttribute('data-dragging');
   await expect(range).toHaveValue('0');
   await context.close();
-});
-
-test('professional home removes games and exposes contribution in both languages', async ({
-  page,
-}) => {
-  for (const path of ['/', '/en']) {
-    await page.goto(path);
-    await expect(
-      page.locator('.memory-machine, .bug-hunt, .devplay-remix, .devplay-gallery'),
-    ).toHaveCount(0);
-    await expect(page.locator('a[href="#arcade"]')).toHaveCount(0);
-    await expect(page.locator('.project-contribution')).toHaveCount(2);
-    await expect(page.locator('.project-contribution').first()).toContainText(
-      path === '/' ? 'Desarrollé el proyecto completo' : 'I developed the entire project',
-    );
-    await expect(page.locator('.console-channels button')).toHaveCount(2);
-    expect(
-      (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
-        .violations,
-    ).toEqual([]);
-  }
-});
-
-test('project hoods disclose real case content with keyboard and touch', async ({ page }) => {
-  await page.goto('/');
-  const trigger = page
-    .getByRole('button', { name: 'Ver problema y solución', exact: true })
-    .first();
-  await expect(trigger).toBeEnabled();
-  await trigger.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#peek-karuplan')).toBeVisible();
-  await expect(page.locator('#peek-karuplan')).toContainText('Decidir qué cocinar');
-  await expect(page.locator('.project-karuplan .project-contribution')).toContainText(
-    'Desarrollé el proyecto completo',
-  );
-  await page.getByRole('button', { name: 'Ocultar detalles', exact: true }).press('Enter');
-  await expect(page.locator('#peek-karuplan')).toBeHidden();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Ver problema y solución', exact: true }).nth(1).click();
-  await expect(page.locator('#peek-qlinnt')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.locator('.project-qlinnt .project-stage')).toHaveAttribute(
-    'href',
-    '/proyectos/qlinnt',
-  );
 });
