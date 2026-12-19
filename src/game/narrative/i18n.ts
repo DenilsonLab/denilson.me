@@ -35,8 +35,8 @@ export const UI = {
   },
   verbs: {
     talk: tx('Hablar con {name}', 'Talk to {name}'),
-    use: tx('Usar {name}', 'Use {name}'),
-    take: tx('Tomar de {name}', 'Take from {name}'),
+    use: tx('Usar: {name}', 'Use: {name}'),
+    take: tx('Tomar {item} · {name}', 'Take {item} · {name}'),
     pick: tx('Recoger {name}', 'Pick up {name}'),
   },
 };

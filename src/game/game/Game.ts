@@ -30,6 +30,8 @@ export const DAY_START = 8;
 export const DAY_END = 20;
 export const SHOW_HOUR = 19;
 export const EARLY_HOUR = 16;
+/** Without the favour, Aurelio lends the cart only to close friends. */
+const CART_REL = 70;
 /** 12 game hours in 15 real minutes: one game hour lasts 75 seconds. */
 export const REAL_SECONDS = 15 * 60;
 export const HOURS_PER_SECOND = (DAY_END - DAY_START) / REAL_SECONDS;
@@ -139,6 +141,7 @@ export class Game {
   private firedEvents = new Set<string>();
   private lastSplash = -10;
   private lastImpact = -10;
+  private lastWitness = -10;
   private onChange?: () => void;
   private wasSubmerged = 0;
   /** Jump presses are read once per frame and consumed by the next fixed step. */
@@ -214,6 +217,10 @@ export class Game {
   // ───────────────────────── inventory ─────────────────────────
   count(item: string) {
     return this.inventory.find((stack) => stack.item === item)?.count ?? 0;
+  }
+
+  canCarry(item: string) {
+    return this.inventory.length < MAX_STACKS || this.count(item) > 0;
   }
 
   addItem(item: string, amount = 1) {
@@ -429,12 +436,12 @@ export class Game {
     if (input.wasPressed('KeyQ')) this.pickNearest();
     if (input.wasPressed('KeyG')) this.dropSelected(false);
     if (input.wasPressed('KeyF')) this.dropSelected(true);
-    if (input.wasPressed('KeyB')) this.openBenchShortcut();
+    if (input.wasPressed('KeyB')) this.openRecipeBook();
     this.pointerDrag();
     input.endFrame();
   }
 
-  private openBenchShortcut() {
+  openRecipeBook() {
     // B opens the recipe book (mixer view without mixing) anywhere.
     this.modal = { type: 'mixer', table: false };
     this.emit();
@@ -555,8 +562,23 @@ export class Game {
         this.lastImpact = this.time;
         this.zones.bump(this.zone, 0.15);
         this.burst(other.x, other.y, '#ffffff', 4);
+        this.witnessMess(other.x, other.y);
       }
     }
+  }
+
+  /** NPCs close to a crash remember it (at most once every 8 s, so a pile-up is one memory). */
+  private witnessMess(x: number, y: number) {
+    if (this.time - this.lastWitness < 8) return;
+    let seen = false;
+    for (const npc of this.npcs.npcs)
+      if (npc.zone === this.zone && Math.abs(npc.x - x) < 64 && Math.abs(npc.y - y) < 48) {
+        this.npcs.remember(npc, { hour: this.hour, kind: 'chaos', delta: -3 });
+        seen = true;
+      }
+    if (!seen) return;
+    this.lastWitness = this.time;
+    this.say(tx('Alguien vio ese golpe…', 'Someone saw that crash…'));
   }
 
   private updateParticles(dt: number) {
@@ -645,15 +667,14 @@ export class Game {
     for (const station of this.active.def.stations) {
       const dx = Math.abs(station.x - body.x);
       if (dx > station.w / 2 + 8 || Math.abs(station.y - feet) > 30) continue;
-      const verb = station.kind === 'dispenser' ? UI.verbs.take : UI.verbs.use;
-      consider(
-        {
-          kind: 'station',
-          station,
-          label: fill(this.t(verb), { name: this.stationLabel(station) }),
-        },
-        dx,
-      );
+      const label =
+        station.kind === 'dispenser' && station.gives
+          ? fill(this.t(UI.verbs.take), {
+              item: this.itemName(station.gives),
+              name: this.stationLabel(station),
+            })
+          : fill(this.t(UI.verbs.use), { name: this.stationLabel(station) });
+      consider({ kind: 'station', station, label }, dx);
     }
     for (const other of this.world.bodies) {
       const tag = tagOf(other);
@@ -885,7 +906,8 @@ export class Game {
         fill(this.t(tx('(Todavía se acuerda de tu {item}.)', '(Still remembers your {item}.)')), {
           item: this.itemName(gift.item),
         });
-    if (npc.memory.some((memory) => memory.kind === 'chaos'))
+    // Only a recent mess earns a side-eye: grudges fade after about an hour and a half.
+    if (npc.memory.some((memory) => memory.kind === 'chaos' && this.hour - memory.hour < 1.5))
       line +=
         ' ' +
         this.t(
@@ -919,7 +941,7 @@ export class Game {
           item: this.itemName(offer.item),
           cost,
         }),
-        enabled: this.buttons >= cost,
+        enabled: this.buttons >= cost && this.canCarry(offer.item),
       });
     }
     const buys = item ? npc.def.buys.find((entry) => entry.item === item) : undefined;
@@ -936,24 +958,37 @@ export class Game {
       const free = this.flags.has('ferryFree');
       const cost = free ? 0 : this.price(npc, 3);
       const closed = this.rain > 0 && npc.rel < 70;
+      const stranger = npc.rel < 15;
       actions.push({
         id: 'ferry',
         label: closed
           ? this.t(tx('Cruzar (cerrado por la lluvia)', 'Cross (closed for rain)'))
-          : free
-            ? this.t(tx('Cruzar en canoa · gratis', 'Cross by canoe · free'))
-            : fill(
-                this.t(tx('Cruzar en canoa · {cost} botones', 'Cross by canoe · {cost} buttons')),
-                { cost },
-              ),
-        enabled: !closed && this.buttons >= cost && npc.rel >= 15,
+          : stranger
+            ? this.t(
+                tx(
+                  'Cruzar (Mara todavía no te tiene confianza)',
+                  'Cross (Mara doesn’t trust you yet)',
+                ),
+              )
+            : free
+              ? this.t(tx('Cruzar en canoa · gratis', 'Cross by canoe · free'))
+              : fill(
+                  this.t(tx('Cruzar en canoa · {cost} botones', 'Cross by canoe · {cost} buttons')),
+                  { cost },
+                ),
+        enabled: !closed && !stranger && this.buttons >= cost,
       });
     }
+    const cartReady = this.flags.has('aurelioCart') || npc.rel >= CART_REL;
     if (npc.id === 'aurelio' && this.zone !== 'colina')
       actions.push({
         id: 'cart',
-        label: this.t(tx('Subir a la carreta (a la colina)', 'Ride the cart (to the hill)')),
-        enabled: npc.rel >= FRIEND_REL || this.flags.has('aurelioCart'),
+        label: cartReady
+          ? this.t(tx('Subir a la carreta (a la colina)', 'Ride the cart (to the hill)'))
+          : this.t(
+              tx('Carreta (Aurelio pide una luz a cambio)', 'Cart (Aurelio wants a light first)'),
+            ),
+        enabled: cartReady,
       });
     return actions;
   }
@@ -1011,7 +1046,9 @@ export class Game {
     const cost = this.price(npc, offer.base);
     if (this.buttons < cost)
       return this.t(tx('No te alcanzan los botones.', 'You don’t have enough buttons.'));
-    if (!this.addItem(item)) return '';
+    // Check first: addItem would drop the purchase on the floor, unpaid.
+    if (!this.canCarry(item)) return this.t(tx('Tu mochila está llena.', 'Your bag is full.'));
+    this.addItem(item);
     this.buttons -= cost;
     this.npcs.remember(npc, { hour: this.hour, kind: 'buy', item, delta: 2 });
     this.style.community += 1;
@@ -1245,7 +1282,12 @@ export class Game {
       );
     if (this.artifactState === 'packed')
       return this.t(
-        tx('Inflalo en la plataforma de la colina.', 'Inflate it on the hill’s launch pad.'),
+        this.zone === 'colina' || this.flags.has('stairs')
+          ? tx('Inflalo en la plataforma de la colina.', 'Inflate it on the hill’s launch pad.')
+          : tx(
+              'Inflalo en la colina. Al muro se sube con la soga de Tito, la carreta de Aurelio o un buen rebote; a las 16:00 abren la escalera.',
+              'Inflate it on the hill. Climb the wall with Tito’s rope, Aurelio’s cart or a good bounce; the stairs open at 16:00.',
+            ),
       );
     if (this.artifactState === 'inflated')
       return this.hour < EARLY_HOUR
