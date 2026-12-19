@@ -119,29 +119,29 @@ html:has(.portfolio-site) {
   text-decoration: none;
 }
 .brand-mark {
-  display: grid;
-  place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  background: var(--lime);
-  color: var(--ink);
-  font-size: 1.2rem;
-  font-weight: 800;
-  line-height: 1;
-  font-variation-settings:
-    'CRSV' 1,
-    'SHRP' 0;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--lime);
   transition:
     border-radius 0.5s var(--spring),
     transform 0.5s var(--spring),
     background-color 0.3s;
 }
+.brand-mark-stem {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 0.5s var(--spring);
+}
 .site-brand:hover .brand-mark {
-  border-radius: 12px;
-  transform: rotate(-12deg);
-  background: var(--violet);
-  color: #fff;
+  border-radius: 50%;
+  transform: rotate(-10deg);
+  background: var(--violet-ink);
+}
+.site-brand:hover .brand-mark-stem {
+  transform: scaleY(0.78);
 }
 .site-nav,
 .mobile-menu {
