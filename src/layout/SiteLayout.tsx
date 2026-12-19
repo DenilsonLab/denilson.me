@@ -3,6 +3,7 @@ import { List } from '@phosphor-icons/react';
 import '@fontsource-variable/geologica/full.css';
 import { homePath, profilePath, projectsPath, type Page } from '@/utils/routes';
 import { translations } from '@/utils/translations';
+import { BrandMark } from '@/components/common/BrandMark';
 import './site.css';
 
 export function SiteLayout({
@@ -58,9 +59,7 @@ export function SiteLayout({
       </a>
       <header className="site-header">
         <a className="site-brand" href={home} aria-label="Denilson Arguello">
-          <span className="brand-mark" aria-hidden="true">
-            d
-          </span>
+          <BrandMark />
           <span>denilson</span>
         </a>
         <nav className="site-nav" aria-label={es ? 'Navegación principal' : 'Main navigation'}>
