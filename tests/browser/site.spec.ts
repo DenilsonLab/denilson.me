@@ -7,6 +7,8 @@ const paths = [
   '/en/projects',
   '/perfil',
   '/en/profile',
+  '/juego',
+  '/en/game',
   ...['accounty', 'invoicegen-pro', 'karuplan', 'qlinnt'].flatMap((slug) => [
     '/proyectos/' + slug,
     '/en/projects/' + slug,

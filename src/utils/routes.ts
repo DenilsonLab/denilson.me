@@ -1,6 +1,13 @@
 import { projects, type Project } from '@/data/projects';
 import { translations, type Language } from './translations';
-export type PageKind = 'home' | 'projects' | 'project' | 'profile' | 'concept' | 'notFound';
+export type PageKind =
+  | 'home'
+  | 'projects'
+  | 'project'
+  | 'profile'
+  | 'game'
+  | 'concept'
+  | 'notFound';
 export interface Page {
   kind: PageKind;
   language: Language;
@@ -22,6 +29,7 @@ export const homePath = (language: Language) => (language === 'es' ? '/' : '/en'
 export const projectsPath = (language: Language) =>
   language === 'es' ? '/proyectos' : '/en/projects';
 export const profilePath = (language: Language) => (language === 'es' ? '/perfil' : '/en/profile');
+export const gamePath = (language: Language) => (language === 'es' ? '/juego' : '/en/game');
 export const projectPath = (slug: string, language: Language) =>
   projectsPath(language) + '/' + slug;
 export function getPage(input: string): Page {
@@ -72,6 +80,19 @@ export function getPage(input: string): Page {
       title: t.about.profileTitle + ' · Denilson Arguello',
       description: t.about.profileIntro,
     };
+  if (path === gamePath(language))
+    return {
+      ...base,
+      kind: 'game',
+      alternate: gamePath(other),
+      title:
+        (language === 'es' ? 'Globo de Feria · juego' : 'Fair Balloon · game') +
+        ' · Denilson Arguello',
+      description:
+        language === 'es'
+          ? 'Un juego corto de aventura, alquimia y físicas: armá un globo para la feria del pueblo en 15 minutos.'
+          : 'A short adventure, alchemy and physics game: build a balloon for the town fair in 15 minutes.',
+    };
   const project = projects.find((project) => projectPath(project.slug, language) === path);
   if (project)
     return {
@@ -98,6 +119,8 @@ export const pagePaths = [
   '/en/projects',
   '/perfil',
   '/en/profile',
+  '/juego',
+  '/en/game',
   ...projects.flatMap((project) => [
     projectPath(project.slug, 'es'),
     projectPath(project.slug, 'en'),
