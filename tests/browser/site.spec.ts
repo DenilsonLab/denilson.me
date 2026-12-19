@@ -128,6 +128,12 @@ test('mobile disclosure supports navigation and Escape without dialog warnings',
   await page.goto('/');
   await page.getByLabel('Abrir navegación').click();
   await expect(page.locator('details')).toHaveAttribute('open', '');
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    const menu = await page.locator('.mobile-menu').boundingBox();
+    expect(menu!.x).toBeGreaterThanOrEqual(0);
+    expect(menu!.x + menu!.width).toBeLessThanOrEqual(width);
+  }
   await page.locator('.mobile-menu').getByRole('link', { name: 'Proyectos', exact: true }).click();
   await expect(page.locator('details')).not.toHaveAttribute('open', '');
   await page.getByLabel('Abrir navegación').click();

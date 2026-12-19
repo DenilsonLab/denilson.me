@@ -174,3 +174,29 @@ test('a built balloon is launched, measured and reflected in the ending', () => 
   assert.match(epilogue.verdict, /\d+ metros/);
   assert.ok(epilogue.causes.some((cause) => cause.includes('Aurelio')));
 });
+
+test('dialog actions follow the story: cart after the favour, no free items with a full bag', () => {
+  const game = new Game({ lang: 'es' });
+  game.start();
+  game.closeModal();
+  const aurelio = game.npcs.get('aurelio');
+  const cart = () => game.dialogActions(aurelio).find((action) => action.id === 'cart');
+  assert.equal(cart().enabled, false, 'the cart is not a free shortcut at 08:00');
+  game.addItem('farol');
+  game.select(game.inventory.findIndex((stack) => stack.item === 'farol'));
+  game.openDialog(aurelio);
+  game.dialogAction('gift');
+  assert.equal(cart().enabled, true, 'bringing a light unlocks the cart');
+
+  const sol = game.npcs.get('sol');
+  const fillers = Object.keys(ITEMS).filter((id) => !sol.def.sells.some((s) => s.item === id));
+  for (const item of fillers) if (game.inventory.length < 8) game.addItem(item);
+  game.buttons = 99;
+  const buy = game.dialogActions(sol).find((action) => action.id.startsWith('buy:'));
+  assert.equal(buy.enabled, false, 'a full bag cannot take a new purchase');
+  game.openDialog(sol);
+  const before = game.buttons;
+  game.dialogAction(buy.id);
+  assert.equal(game.buttons, before, 'nothing is charged');
+  assert.equal(game.world.bodies.filter((body) => body.data?.item === buy.id.slice(4)).length, 0);
+});

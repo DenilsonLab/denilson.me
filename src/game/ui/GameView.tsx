@@ -11,11 +11,14 @@ import {
   ArrowFatRight,
   ArrowFatUp,
   ArrowsOut,
+  BookOpen,
   Bug,
   Copy as CopyIcon,
   HandGrabbing,
+  HandPointing,
   Pause,
   Play,
+  X,
 } from '@phosphor-icons/react';
 import { SLOT_ITEMS, assemble, type Parts, type SlotId } from '../alchemy/artifact.ts';
 import { ITEMS } from '../alchemy/items.ts';
@@ -47,9 +50,11 @@ const copy = {
     mix: 'Mezclar',
     clear: 'Vaciar',
     book: 'Recetario',
+    bookShort: 'Recetas',
+    title: 'Globo de Feria',
     bookEmpty: 'Todavía no descubriste recetas. ¡Probá!',
     hidden: '???',
-    methods: { recipe: 'Receta conocida', rule: 'Reacción por elementos', rare: '¡Rareza única!' },
+    methods: { recipe: 'Receta', rule: 'Reacción por elementos', rare: '¡Rareza única!' },
     fresh: 'Nuevo',
     bench: 'Banco de armado',
     benchHelp: 'Tela, gas y cuerda son obligatorios. Luz y color suman puntos.',
@@ -82,13 +87,18 @@ const copy = {
     debugNpcs: 'NPCs',
     debugZones: 'Zonas',
     skip: '+1 hora',
+    touchControls:
+      'Flechas para caminar · Saltar · E para usar o hablar · Tomar y Soltar objetos · Tocá una casilla para elegir · Arrastrá objetos con el dedo',
     controls:
       'E interactuar · Q recoger · G soltar · F lanzar · 1–8 elegir · B recetario · Ratón: arrastrar',
     use: 'Usar',
     jump: 'Saltar',
     left: 'Izquierda',
     right: 'Derecha',
-    grab: 'Recoger',
+    grabShort: 'Tomar',
+    drop: 'Soltar',
+    arcade: 'Modo arcade (pantalla completa)',
+    exit: 'Salir del modo arcade',
   },
   en: {
     screen:
@@ -107,9 +117,11 @@ const copy = {
     mix: 'Mix',
     clear: 'Clear',
     book: 'Recipe book',
+    bookShort: 'Recipes',
+    title: 'Fair Balloon',
     bookEmpty: 'No recipes discovered yet. Experiment!',
     hidden: '???',
-    methods: { recipe: 'Known recipe', rule: 'Elemental reaction', rare: 'One-of-a-kind oddity!' },
+    methods: { recipe: 'Recipe', rule: 'Elemental reaction', rare: 'One-of-a-kind oddity!' },
     fresh: 'New',
     bench: 'Assembly bench',
     benchHelp: 'Cloth, gas and rope are required. Light and colour add points.',
@@ -141,12 +153,17 @@ const copy = {
     debugNpcs: 'NPCs',
     debugZones: 'Zones',
     skip: '+1 hour',
+    touchControls:
+      'Arrows to walk · Jump · E to use or talk · Grab and Drop items · Tap a slot to select · Drag items with your finger',
     controls: 'E interact · Q pick up · G drop · F toss · 1–8 select · B recipes · Mouse: drag',
     use: 'Use',
     jump: 'Jump',
     left: 'Left',
     right: 'Right',
-    grab: 'Pick up',
+    grabShort: 'Grab',
+    drop: 'Drop',
+    arcade: 'Arcade mode (full screen)',
+    exit: 'Leave arcade mode',
   },
 };
 
@@ -185,10 +202,15 @@ function createGame(lang: Lang) {
   return game;
 }
 
+/** Phones and small screens play in a full-viewport arcade cabinet with big touch buttons. */
+const ARCADE_QUERY = '(pointer: coarse), (max-width: 760px)';
+
 export default function GameView({ lang }: { lang: Lang }) {
   const c = copy[lang];
   const shell = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
+  const [arcade, setArcade] = useState(() => window.matchMedia(ARCADE_QUERY).matches);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [game, setGame] = useState(() => createGame(lang));
   const [scale, setScale] = useState(1);
@@ -220,7 +242,8 @@ export default function GameView({ lang }: { lang: Lang }) {
     };
     document.addEventListener('visibilitychange', onVisibility);
     shell.current!.focus({ preventScroll: true });
-    shell.current!.scrollIntoView({ block: 'center' });
+    if (!window.matchMedia(ARCADE_QUERY).matches)
+      shell.current!.scrollIntoView({ block: 'center' });
     return () => {
       loop.stop();
       game.input.detach();
@@ -228,17 +251,23 @@ export default function GameView({ lang }: { lang: Lang }) {
     };
   }, [game]);
 
-  // Integer scaling keeps pixels crisp.
+  // Inline: integer scaling keeps pixels crisp. Arcade: fill the stage as much as possible.
   useEffect(() => {
-    const element = shell.current;
+    const element = stage.current;
     if (!element) return;
     const fit = () => {
-      // Leave room for the inventory and toolbar below the screen.
       const fitWidth = element.clientWidth / VIEW.w;
+      if (arcade) {
+        const best = Math.min(fitWidth, element.clientHeight / VIEW.h);
+        setScale(Math.max(0.5, Math.floor(best * 100) / 100));
+        return;
+      }
+      // Leave room for the inventory and toolbar below the screen.
       const fitHeight = (window.innerHeight - 150) / VIEW.h;
       const best = Math.min(fitWidth, Math.max(1, fitHeight));
       setScale(best >= 1 ? Math.floor(best) : fitWidth);
     };
+    fit();
     const observer = new ResizeObserver(fit);
     observer.observe(element);
     window.addEventListener('resize', fit);
@@ -246,7 +275,28 @@ export default function GameView({ lang }: { lang: Lang }) {
       observer.disconnect();
       window.removeEventListener('resize', fit);
     };
-  }, []);
+  }, [arcade]);
+
+  // The arcade cabinet covers the page: lock the page scroll underneath it.
+  useEffect(() => {
+    if (!arcade) return;
+    const root = document.documentElement;
+    root.classList.add('game-arcade-lock');
+    return () => root.classList.remove('game-arcade-lock');
+  }, [arcade]);
+
+  const enterArcade = () => {
+    setArcade(true);
+    // The real Fullscreen API is a bonus: iOS Safari ignores it and the cabinet still covers the page.
+    void shell.current?.requestFullscreen?.().catch(() => undefined);
+    shell.current?.focus({ preventScroll: true });
+  };
+  const leaveArcade = () => {
+    setArcade(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    game.pause();
+    requestAnimationFrame(() => shell.current?.scrollIntoView({ block: 'center' }));
+  };
 
   const refocus = useCallback(() => shell.current?.focus({ preventScroll: true }), []);
   const modal = game.modal;
@@ -274,7 +324,7 @@ export default function GameView({ lang }: { lang: Lang }) {
 
   return (
     <div
-      className="game-shell"
+      className={'game-shell' + (arcade ? ' is-arcade' : '')}
       ref={shell}
       // The play surface must take keyboard focus to receive controls.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
@@ -286,83 +336,101 @@ export default function GameView({ lang }: { lang: Lang }) {
         refocus();
       }}
     >
-      <div
-        className="game-screen"
-        ref={screen}
-        style={{ width: VIEW.w * scale, height: VIEW.h * scale }}
-      >
-        <canvas ref={canvas} className="game-canvas" />
-        <Hud game={game} c={c} lang={lang} />
-        {modal ? (
-          <div className="game-modal-layer">
-            {modal.type === 'pause' || modal.type === 'intro' ? (
-              <section
-                className="game-modal is-small"
-                role="dialog"
-                aria-modal="true"
-                aria-label={c.paused}
-              >
-                <h2>{c.paused}</h2>
-                <p className="game-muted">{c.controls}</p>
-                <button type="button" className="game-button is-primary" onClick={close}>
-                  <Play weight="fill" aria-hidden="true" />
-                  {c.resume}
-                </button>
-              </section>
-            ) : null}
-            {modal.type === 'dialog' ? (
-              <Dialog game={game} c={c} lang={lang} onClose={close} />
-            ) : null}
-            {modal.type === 'mixer' ? (
-              <Mixer game={game} c={c} lang={lang} onClose={close} />
-            ) : null}
-            {modal.type === 'bench' ? (
-              <Bench game={game} c={c} lang={lang} onClose={close} />
-            ) : null}
-            {modal.type === 'present' ? (
-              <section
-                className="game-modal is-small"
-                role="dialog"
-                aria-modal="true"
-                aria-label={c.present}
-              >
-                <h2>{c.present}</h2>
-                <p className="game-muted">{c.presentHelp}</p>
-                <div className="game-actions">
-                  <button
-                    type="button"
-                    className="game-button is-primary"
-                    onClick={() => game.confirmPresent()}
-                  >
-                    {c.presentNow}
+      <div className="game-stage" ref={stage}>
+        <div
+          className="game-screen"
+          ref={screen}
+          style={{ width: VIEW.w * scale, height: VIEW.h * scale }}
+        >
+          <canvas ref={canvas} className="game-canvas" />
+          <Hud game={game} c={c} lang={lang} />
+          {modal ? (
+            <div className="game-modal-layer">
+              {modal.type === 'pause' || modal.type === 'intro' ? (
+                <section
+                  className="game-modal is-small"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={c.paused}
+                >
+                  <h2>{c.paused}</h2>
+                  <p className="game-muted">{arcade ? c.touchControls : c.controls}</p>
+                  <button type="button" className="game-button is-primary" onClick={close}>
+                    <Play weight="fill" aria-hidden="true" />
+                    {c.resume}
                   </button>
-                  <button type="button" className="game-button" onClick={close}>
-                    {c.keep}
-                  </button>
-                  <button
-                    type="button"
-                    className="game-button"
-                    onClick={() => {
-                      game.deflate();
-                      refocus();
-                    }}
-                  >
-                    {c.deflate}
-                  </button>
-                </div>
-              </section>
-            ) : null}
-            {modal.type === 'ending' ? (
-              <Ending game={game} c={c} lang={lang} onAgain={() => setGame(createGame(lang))} />
-            ) : null}
-          </div>
-        ) : null}
+                </section>
+              ) : null}
+              {modal.type === 'dialog' ? (
+                <Dialog game={game} c={c} lang={lang} onClose={close} />
+              ) : null}
+              {modal.type === 'mixer' ? (
+                <Mixer game={game} c={c} lang={lang} onClose={close} />
+              ) : null}
+              {modal.type === 'bench' ? (
+                <Bench game={game} c={c} lang={lang} onClose={close} />
+              ) : null}
+              {modal.type === 'present' ? (
+                <section
+                  className="game-modal is-small"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={c.present}
+                >
+                  <h2>{c.present}</h2>
+                  <p className="game-muted">{c.presentHelp}</p>
+                  <div className="game-actions">
+                    <button
+                      type="button"
+                      className="game-button is-primary"
+                      onClick={() => game.confirmPresent()}
+                    >
+                      {c.presentNow}
+                    </button>
+                    <button type="button" className="game-button" onClick={close}>
+                      {c.keep}
+                    </button>
+                    <button
+                      type="button"
+                      className="game-button"
+                      onClick={() => {
+                        game.deflate();
+                        refocus();
+                      }}
+                    >
+                      {c.deflate}
+                    </button>
+                  </div>
+                </section>
+              ) : null}
+              {modal.type === 'ending' ? (
+                <Ending game={game} c={c} lang={lang} onAgain={() => setGame(createGame(lang))} />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
       <Inventory game={game} c={c} lang={lang} />
       <Touch game={game} c={c} />
       <div className="game-toolbar">
         <p className="game-muted">{c.controls}</p>
         <div>
+          {arcade ? (
+            <button
+              type="button"
+              className="game-icon-button is-exit"
+              aria-label={c.exit}
+              title={c.exit}
+              onClick={leaveArcade}
+            >
+              <X weight="bold" aria-hidden="true" />
+            </button>
+          ) : null}
+          {arcade ? (
+            <span className="game-marquee" aria-hidden="true">
+              {c.title}
+            </span>
+          ) : null}
           <button
             type="button"
             className="game-icon-button"
@@ -385,18 +453,17 @@ export default function GameView({ lang }: { lang: Lang }) {
           >
             <Bug weight="duotone" aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            className="game-icon-button"
-            aria-label={c.fullscreen}
-            title={c.fullscreen}
-            onClick={() => {
-              void shell.current?.requestFullscreen?.();
-              refocus();
-            }}
-          >
-            <ArrowsOut weight="duotone" aria-hidden="true" />
-          </button>
+          {arcade ? null : (
+            <button
+              type="button"
+              className="game-icon-button"
+              aria-label={c.arcade}
+              title={c.arcade}
+              onClick={enterArcade}
+            >
+              <ArrowsOut weight="duotone" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
       {game.debug ? <Debug game={game} c={c} /> : null}
@@ -473,24 +540,38 @@ function Touch({ game, c }: { game: Game; c: Copy }) {
     onPointerCancel: () => game.input.setVirtual(code, false),
   });
   return (
+    // Hidden from assistive tech: keyboard players already have every action.
     <div className="game-touch" aria-hidden="true">
-      <div>
-        <button type="button" tabIndex={-1} aria-label={c.left} {...hold('KeyA')}>
-          <ArrowFatLeft weight="duotone" />
+      <div className="game-touch-pad">
+        <button type="button" tabIndex={-1} className="is-move" {...hold('KeyA')}>
+          <ArrowFatLeft weight="fill" />
+          <span>{c.left}</span>
         </button>
-        <button type="button" tabIndex={-1} aria-label={c.right} {...hold('KeyD')}>
-          <ArrowFatRight weight="duotone" />
+        <button type="button" tabIndex={-1} className="is-move" {...hold('KeyD')}>
+          <ArrowFatRight weight="fill" />
+          <span>{c.right}</span>
         </button>
       </div>
-      <div>
-        <button type="button" tabIndex={-1} aria-label={c.grab} {...hold('KeyQ')}>
+      <div className="game-touch-actions">
+        <button type="button" tabIndex={-1} className="is-small" {...hold('KeyB')}>
+          <BookOpen weight="duotone" />
+          <span>{c.bookShort}</span>
+        </button>
+        <button type="button" tabIndex={-1} className="is-small" {...hold('KeyG')}>
+          <HandPointing weight="duotone" />
+          <span>{c.drop}</span>
+        </button>
+        <button type="button" tabIndex={-1} {...hold('KeyQ')}>
           <HandGrabbing weight="duotone" />
+          <span>{c.grabShort}</span>
         </button>
-        <button type="button" tabIndex={-1} aria-label={c.use} {...hold('KeyE')}>
-          E
+        <button type="button" tabIndex={-1} className="is-use" {...hold('KeyE')}>
+          <b>E</b>
+          <span>{c.use}</span>
         </button>
-        <button type="button" tabIndex={-1} aria-label={c.jump} {...hold('Space')}>
-          <ArrowFatUp weight="duotone" />
+        <button type="button" tabIndex={-1} className="is-jump" {...hold('Space')}>
+          <ArrowFatUp weight="fill" />
+          <span>{c.jump}</span>
         </button>
       </div>
     </div>

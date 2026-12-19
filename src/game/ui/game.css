@@ -92,7 +92,7 @@
   text-align: center;
   animation: game-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-.game-prompt {
+.game-shell .game-prompt {
   position: absolute;
   bottom: 10px;
   left: 50%;
@@ -457,36 +457,331 @@
   letter-spacing: 0.06em;
 }
 
+.game-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---------- Touch controls ---------- */
 .game-touch {
   display: none;
+}
+.game-touch > div {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.game-touch button {
+  --size: clamp(48px, 15vw, 64px);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 3px solid var(--game-ink);
+  border-radius: 50%;
+  background: var(--game-paper);
+  box-shadow: 0 4px 0 var(--game-ink);
+  color: var(--game-ink);
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    background-color 0.12s;
+}
+.game-touch button span {
+  font-size: 0.56rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.game-touch button b {
+  font-size: 1.5rem;
+  font-weight: 850;
+}
+.game-touch button:active {
+  background: var(--game-lime);
+  box-shadow: 0 1px 0 var(--game-ink);
+  transform: translateY(3px);
+}
+.game-touch button.is-move {
+  --size: clamp(54px, 17vw, 76px);
+  border-radius: 22px;
+}
+.game-touch button.is-jump {
+  --size: clamp(64px, 20vw, 84px);
+  background: #5534d6;
+  color: var(--game-paper);
+}
+.game-touch button.is-use {
+  background: var(--game-lime);
+}
+.game-touch button.is-small {
+  --size: 52px;
+  font-size: 1.15rem;
+}
+.game-touch button.is-small span {
+  font-size: 0.48rem;
 }
 @media (pointer: coarse) {
   .game-touch {
     display: flex;
     justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
     width: 100%;
     max-width: 640px;
   }
-  .game-touch div {
-    display: flex;
-    gap: 8px;
+}
+
+/* ---------- Arcade cabinet (phones and small screens) ---------- */
+html.game-arcade-lock,
+html.game-arcade-lock body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.game-shell.is-arcade {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'top'
+    'stage'
+    'inv'
+    'pad';
+  align-content: stretch;
+  justify-items: stretch;
+  gap: 10px;
+  width: auto;
+  height: 100vh;
+  height: 100dvh;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background:
+    radial-gradient(circle at 50% 0%, rgb(123 92 255 / 35%), transparent 60%), var(--game-ink);
+  color: var(--game-paper);
+  touch-action: manipulation;
+}
+.is-arcade .game-stage {
+  grid-area: stage;
+  height: 100%;
+  min-height: 0;
+}
+.is-arcade .game-screen {
+  color: var(--game-ink);
+  border-color: #0d0820;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 3px var(--game-violet),
+    0 10px 30px rgb(0 0 0 / 45%);
+}
+.is-arcade .game-toolbar {
+  grid-area: top;
+  justify-content: flex-end;
+}
+.is-arcade .game-toolbar > p {
+  display: none;
+}
+.game-marquee {
+  display: none;
+}
+.is-arcade .game-marquee {
+  display: block;
+  margin: 0 auto;
+  color: var(--game-lime);
+  font-size: clamp(0.95rem, 4.6vw, 1.3rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 3px 0 var(--game-violet);
+}
+.is-arcade .game-icon-button {
+  width: 44px;
+  height: 44px;
+}
+.is-arcade .game-icon-button.is-exit {
+  background: var(--game-lime);
+}
+.is-arcade .game-toolbar > div {
+  flex: 1;
+  gap: 8px;
+}
+.is-arcade .game-inventory {
+  grid-area: inv;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+.is-arcade .game-slot {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  max-height: 56px;
+  border-color: #0d0820;
+}
+.is-arcade .game-slot:disabled {
+  border-color: rgb(250 248 254 / 40%);
+  background: rgb(250 248 254 / 10%);
+  opacity: 1;
+}
+.is-arcade .game-slot:disabled .game-slot-key {
+  color: rgb(250 248 254 / 70%);
+}
+.is-arcade .game-touch {
+  grid-area: pad;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+  justify-self: center;
+}
+.game-touch > .game-touch-actions {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-areas:
+    'book drop .'
+    'grab use jump';
+  align-items: end;
+  gap: 6px;
+}
+.game-touch-actions button:nth-child(1) {
+  grid-area: book;
+  justify-self: center;
+}
+.game-touch-actions button:nth-child(2) {
+  grid-area: drop;
+  justify-self: center;
+}
+.game-touch-actions button:nth-child(3) {
+  grid-area: grab;
+}
+.game-touch-actions button:nth-child(4) {
+  grid-area: use;
+}
+.game-touch-actions button:nth-child(5) {
+  grid-area: jump;
+}
+/* Dialogs escape the small screen and use the whole cabinet. */
+.is-arcade .game-modal-layer {
+  position: fixed;
+  z-index: 2;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: rgb(13 8 32 / 72%);
+  color: var(--game-ink);
+}
+.is-arcade .game-modal {
+  max-height: 100%;
+  font-size: 0.95rem;
+}
+.is-arcade .game-button {
+  min-height: 48px;
+}
+.is-arcade .game-debug {
+  position: fixed;
+  inset: auto 8px 8px;
+  z-index: 3;
+  width: auto;
+  max-height: 45dvh;
+  overflow: auto;
+}
+@media (max-width: 480px), (max-height: 560px) {
+  .is-arcade .game-chip {
+    padding: 1px 7px;
+    font-size: 0.68rem;
+  }
+  .is-arcade .game-objective {
+    flex-basis: 100%;
+    font-size: 0.66rem;
+    line-height: 1.3;
+  }
+  .is-arcade .game-hud {
+    inset: 5px 5px auto;
+    gap: 4px;
+  }
+  .is-arcade .game-toasts {
+    top: auto;
+    bottom: 34px;
+  }
+  .is-arcade .game-toasts p,
+  .is-arcade .game-prompt {
+    font-size: 0.7rem;
+  }
+}
+/* Landscape phones: screen in the middle, thumbs on each side. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .game-shell.is-arcade {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'left top right'
+      'left stage right'
+      'left inv right';
+    column-gap: 14px;
+    row-gap: 6px;
+    padding-block: 6px;
+  }
+  .is-arcade .game-touch {
+    display: contents;
+  }
+  .is-arcade .game-touch-pad {
+    grid-area: left;
+    align-self: end;
+    padding-bottom: 8px;
+  }
+  .is-arcade .game-touch-actions {
+    grid-area: right;
+    grid-template-columns: repeat(2, auto);
+    grid-template-areas:
+      'book drop'
+      'grab use'
+      'jump jump';
+    justify-items: center;
+    align-self: end;
+    padding-bottom: 8px;
   }
   .game-touch button {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    border: 2px solid var(--game-ink);
-    border-radius: 50%;
-    background: var(--game-paper);
-    color: var(--game-ink);
-    font: inherit;
-    font-size: 1.4rem;
-    font-weight: 800;
-    touch-action: none;
+    --size: 56px;
   }
-  .game-touch button:active {
-    background: var(--game-lime);
+  .game-touch button.is-move {
+    --size: 64px;
+  }
+  .game-touch button.is-jump {
+    --size: 70px;
+  }
+  .game-touch button.is-small {
+    --size: 50px;
+  }
+  .is-arcade .game-toolbar {
+    justify-content: center;
+  }
+  .is-arcade .game-icon-button {
+    width: 38px;
+    height: 38px;
+  }
+  .is-arcade .game-slot {
+    max-height: 40px;
+  }
+  .is-arcade .game-inventory {
+    max-width: 380px;
   }
 }
 
@@ -541,7 +836,8 @@
   }
   .game-slot,
   .game-button,
-  .game-icon-button {
+  .game-icon-button,
+  .game-touch button {
     transition: none;
   }
 }

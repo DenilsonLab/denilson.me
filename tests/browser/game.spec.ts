@@ -65,3 +65,39 @@ test('the English game page mirrors the Spanish one', async ({ page }) => {
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.locator('.game-hud')).toContainText('Workshop');
 });
+
+test('phones play in a full-screen arcade cabinet with big touch buttons', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 664 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto('/juego');
+  await page.getByRole('button', { name: 'Jugar' }).click();
+  const shell = page.locator('.game-shell.is-arcade');
+  await expect(shell).toBeVisible();
+  const box = (await shell.boundingBox())!;
+  expect(box).toMatchObject({ x: 0, y: 0, width: 390, height: 664 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  for (const button of await page.locator('.game-touch button').all()) {
+    const size = (await button.boundingBox())!;
+    expect(size.width).toBeGreaterThanOrEqual(48);
+    expect(size.x + size.width).toBeLessThanOrEqual(390);
+  }
+  const screen = (await page.locator('.game-screen').boundingBox())!;
+  expect(screen.width).toBeGreaterThan(340);
+  const right = (await page.locator('.game-touch-pad button').nth(1).boundingBox())!;
+  const before = await game(page);
+  await page.mouse.move(right.x + right.width / 2, right.y + right.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(500);
+  await page.mouse.up();
+  expect((await game(page)).x).toBeGreaterThan(before.x + 10);
+  const results = await new AxeBuilder({ page }).include('.game-shell').analyze();
+  expect(results.violations).toEqual([]);
+  await page.getByRole('button', { name: 'Salir del modo arcade' }).click();
+  await expect(page.locator('.game-shell.is-arcade')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Juego en pausa' })).toBeVisible();
+  await context.close();
+});

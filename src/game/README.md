@@ -55,11 +55,21 @@ The five zones, from left to right, are huerta, arroyo, taller (the start), plaz
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Creek (strong current) | Mara's canoe (paid, free once she is fed). A rope bridge: 12 planks on distance constraints. A raft that floats by buoyancy. |
 | Ceibo branch           | Lalo's ladder (once he gets a jar), or a trampoline built from an elastic item on the branch frame.                          |
-| Hill wall (48 px)      | Tito's rope ladder, Don Aurelio's cart, the 16:00 stairs, or a trampoline.                                                   |
+| Hill wall (48 px)      | Tito's rope ladder, Don Aurelio's cart (after you bring him a light), the 16:00 stairs, or a trampoline.                     |
 
 The balloon is a pressurised ring of particles with a basket on ropes, tethered to a stake.
 Its lift, stiffness and wind response come from the assembled parts. The launch height is
 measured by the simulation.
+
+## NPC memory
+
+- Talking (once per game hour), gifts, purchases, sales and rides are remembered and move
+  the relationship.
+- A heavy item crashing within about 64 px of an NPC is remembered as chaos (−3, at most
+  once every 8 s). A chaos memory from the last 1.5 game hours earns a side-eye in the
+  NPC's greeting.
+- Mara only ferries people she trusts (relationship ≥ 15), and not in the rain unless you
+  are close friends. Aurelio lends the cart after the light favour, or to close friends.
 
 ## Alchemy
 
@@ -119,6 +129,14 @@ The epilogue does not use pre-written scenes. It is assembled from parts:
   when they are within 20 % of each other.
 
 The endings a device has found are saved in `localStorage`.
+
+## Mobile: arcade mode
+
+On touch devices and screens up to 760 px wide the game opens as a full-viewport arcade
+cabinet: the page scroll is locked, the screen scales to fill the space, the bag becomes an
+8-column row and big touch buttons appear (walk, jump, use, grab, drop, recipes). In
+landscape the movement pad sits left of the screen and the actions on the right. The X
+button pauses the game and returns to the page; the full-screen button reopens the cabinet.
 
 ## Debug
 
