@@ -1232,28 +1232,35 @@ html:has(.portfolio-site) {
   .portfolio-site .home-intro {
     margin-inline: auto;
   }
+  /* Five projects in two rows: three on top, two below. */
   .home-projects ul {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
     border: 0;
   }
   .home-projects li {
+    grid-column: span 2;
+    min-width: 0;
     border: 0;
+  }
+  .home-projects li:nth-child(n + 4) {
+    grid-column: span 3;
   }
   .portfolio-site .home-projects a {
     justify-content: center;
     min-height: 46px;
-    padding: 0 10px;
+    padding: 0 6px;
     border: 1.5px solid var(--line);
     background-color: var(--card);
   }
   .portfolio-site .home-projects a:hover,
   .portfolio-site .home-projects a:focus-visible {
-    padding-left: 10px;
+    padding-left: 6px;
   }
   .project-name {
     font-size: 1rem;
+    white-space: nowrap;
   }
   .project-arrow,
   .project-flag {

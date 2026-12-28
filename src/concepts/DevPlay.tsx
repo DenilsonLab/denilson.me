@@ -8,7 +8,7 @@ import {
   Wrench,
   Minus,
 } from 'lucide-react';
-import { projects } from '@/data/projects';
+import { conceptProjects as projects } from './conceptProjects';
 import { projectPath, profilePath } from '@/utils/routes';
 import type { Language } from '@/utils/translations';
 import { site } from '@/config/site';

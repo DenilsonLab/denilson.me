@@ -9,7 +9,7 @@ const paths = [
   '/en/profile',
   '/juego',
   '/en/game',
-  ...['accounty', 'invoicegen-pro', 'karuplan', 'qlinnt'].flatMap((slug) => [
+  ...['accounty', 'invoicegen-pro', 'karuplan', 'loudcover', 'qlinnt'].flatMap((slug) => [
     '/proyectos/' + slug,
     '/en/projects/' + slug,
   ]),
@@ -119,7 +119,7 @@ test('language switch preserves the current project and filters work', async ({ 
   await expect(page.locator('.project-card')).toHaveCount(1);
   await expect(page.locator('.project-card h2')).toHaveText('Accounty');
   await page.getByLabel('Filtrar por tecnología').selectOption('');
-  await expect(page.locator('.project-card')).toHaveCount(4);
+  await expect(page.locator('.project-card')).toHaveCount(5);
 });
 test('mobile disclosure supports navigation and Escape without dialog warnings', async ({
   page,

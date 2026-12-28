@@ -17,7 +17,7 @@ export function ProjectCard({ project, language }: { project: Project; language:
       </a>
       <div className="project-card-body">
         <span className="project-status">
-          {project.visibility === 'public' ? t.public : t.private}
+          {project.status?.[language] ?? (project.visibility === 'public' ? t.public : t.private)}
         </span>
         <h2>
           <a href={projectPath(project.slug, language)}>{project.name}</a>
@@ -38,10 +38,22 @@ export function ProjectCard({ project, language }: { project: Project; language:
           </a>
           {project.url && (
             <a className="text-link" href={project.url} target="_blank" rel="noopener noreferrer">
-              {t.visit}
+              {project.urlLabel?.[language] ?? t.visit}
               <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           )}
+          {project.links?.map((link) => (
+            <a
+              key={link.href}
+              className="text-link"
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {link.label}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          ))}
         </div>
       </div>
     </article>

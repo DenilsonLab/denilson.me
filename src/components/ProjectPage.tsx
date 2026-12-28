@@ -22,15 +22,30 @@ export function ProjectPage({ project, language }: { project: Project; language:
             <SectionHeader level={1} title={project.name} subtitle={project.tagline[language]} />
             <p>{project.description[language]}</p>
             <div className="case-facts">
-              <span>{project.visibility === 'public' ? t.public : t.private}</span>
+              <span>
+                {project.status?.[language] ??
+                  (project.visibility === 'public' ? t.public : t.private)}
+              </span>
               <span>{project.stack.join(' / ')}</span>
             </div>
             {project.url ? (
               <div className="actions">
                 <a className="button" href={project.url} target="_blank" rel="noopener noreferrer">
-                  {t.visit}
+                  {project.urlLabel?.[language] ?? t.visit}
                   <ArrowUpRight size={17} aria-hidden="true" />
                 </a>
+                {project.links?.map((link) => (
+                  <a
+                    key={link.href}
+                    className="button button-secondary"
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {link.label}
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                ))}
               </div>
             ) : null}
           </div>
