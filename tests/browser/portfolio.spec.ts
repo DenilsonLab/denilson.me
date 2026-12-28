@@ -12,7 +12,7 @@ test('home fits one screen without scrolling and previews projects on hover', as
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await expect(page.locator('.home-portrait img').first()).toBeVisible();
-    await expect(page.locator('.home-projects a')).toHaveCount(4);
+    await expect(page.locator('.home-projects a')).toHaveCount(5);
     expect(
       await page.evaluate(() => [
         document.documentElement.scrollWidth <= innerWidth,
@@ -107,9 +107,21 @@ test('case studies share the production navigation and document confirmed owners
     if (slug === 'karuplan') await expect(page.locator('.chips')).toContainText('Cloudinary');
     await expect(page.locator('.case-next a')).toHaveAttribute(
       'href',
-      '/proyectos/' + (slug === 'karuplan' ? 'qlinnt' : 'accounty'),
+      '/proyectos/' + (slug === 'karuplan' ? 'qlinnt' : 'loudcover'),
     );
   }
+  await page.goto('/proyectos/loudcover');
+  await expect(page.locator('.case-facts')).toContainText('Código abierto · npm');
+  await expect(page.getByRole('link', { name: 'Probar la demo', exact: true })).toHaveAttribute(
+    'href',
+    'https://denilsonlab.github.io/Loudcover/',
+  );
+  await expect(page.getByRole('link', { name: 'npm', exact: true })).toHaveAttribute(
+    'href',
+    'https://www.npmjs.com/package/loudcover',
+  );
+  await expect(page.locator('.case-journey li')).toHaveCount(3);
+  await expect(page.locator('.case-next a')).toHaveAttribute('href', '/proyectos/accounty');
   expect(resources.some((url) => /DevPlay-|ConceptSite-|HomeSite-/.test(url))).toBe(false);
   await page.getByRole('link', { name: 'Denilson Arguello', exact: true }).click();
   await expect(page).toHaveURL('http://127.0.0.1:4173/');

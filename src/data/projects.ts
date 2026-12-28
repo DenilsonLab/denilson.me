@@ -14,6 +14,12 @@ export interface Project {
   stack: string[];
   image?: string;
   url?: string;
+  /** Replaces the public/private label, e.g. for an open-source package. */
+  status?: LocalizedText;
+  /** Replaces “Visit the website” when `url` is a demo rather than a site. */
+  urlLabel?: LocalizedText;
+  /** Extra public links such as the package registry or the source code. */
+  links?: { label: string; href: string }[];
 }
 export const projects: Project[] = [
   {
@@ -75,6 +81,42 @@ export const projects: Project[] = [
     stack: ['React', 'Tailwind CSS'],
     image: '/projects/qlinnt-cover.webp',
     url: 'https://qlinnt.com/',
+  },
+  {
+    id: 'loudcover',
+    slug: 'loudcover',
+    name: 'Loudcover',
+    visibility: 'public',
+    featured: true,
+    tagline: {
+      es: 'Portadas SVG al azar, dibujadas en el navegador',
+      en: 'Random SVG cover images, drawn in the browser',
+    },
+    description: {
+      es: 'Librería de JavaScript sin dependencias que dibuja una portada distinta cada vez que se abre una página: paisajes ilustrados y patrones abstractos en SVG. Se instala desde npm, funciona con dos líneas de HTML o dentro de React, Vue y otros frameworks, y también exporta imágenes para redes sociales desde la terminal.',
+      en: 'A dependency-free JavaScript library that draws a different cover every time a page opens: illustrated landscapes and abstract patterns in SVG. It installs from npm, works with two lines of HTML or inside React, Vue and other frameworks, and also exports social-media images from the terminal.',
+    },
+    role: {
+      es: 'Creé y publiqué la librería en npm: el generador, los estilos de dibujo, la demo interactiva y el comando para guardar portadas como archivos.',
+      en: 'I built and published the library on npm: the generator, the drawing styles, the interactive demo and the command that saves covers as files.',
+    },
+    problem: {
+      es: 'Preparar una imagen de portada para cada página lleva tiempo, y repetir la misma hace que todas se parezcan.',
+      en: 'Preparing a cover image for every page takes time, and reusing the same one makes every page look alike.',
+    },
+    solution: {
+      es: 'Un generador sin archivos de imagen que usa los colores de la marca, deja espacio para el título y repite el mismo dibujo con la misma semilla.',
+      en: 'A generator with no image files that uses brand colors, leaves room for a title and repeats the same drawing for the same seed.',
+    },
+    stack: ['JavaScript', 'SVG', 'Node.js', 'npm'],
+    image: '/projects/loudcover-cover.webp',
+    url: 'https://denilsonlab.github.io/Loudcover/',
+    status: { es: 'Código abierto · npm', en: 'Open source · npm' },
+    urlLabel: { es: 'Probar la demo', en: 'Try the demo' },
+    links: [
+      { label: 'npm', href: 'https://www.npmjs.com/package/loudcover' },
+      { label: 'GitHub', href: 'https://github.com/DenilsonLab/Loudcover' },
+    ],
   },
   {
     id: 'accounty',

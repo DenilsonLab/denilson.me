@@ -63,6 +63,36 @@ const journeys: Record<string, Record<Language, Step[]>> = {
       },
     ],
   },
+  loudcover: {
+    es: [
+      {
+        title: 'Elegir cómo se ve',
+        body: 'En la demo se elige la escena, el estilo de dibujo, los colores y el movimiento, y se copia el código listo.',
+      },
+      {
+        title: 'Sumarlo a la página',
+        body: 'Dos líneas de HTML desde jsDelivr, o el paquete de npm con loudcover.draw() en React, Vue y otros frameworks.',
+      },
+      {
+        title: 'Una portada por página',
+        body: 'Con el nombre del artículo como semilla, cada página tiene su propio dibujo, y la terminal lo guarda como imagen para redes sociales.',
+      },
+    ],
+    en: [
+      {
+        title: 'Choose the look',
+        body: 'The demo picks the scene, drawing style, colors and movement, and gives you the code to copy.',
+      },
+      {
+        title: 'Add it to the page',
+        body: 'Two lines of HTML from jsDelivr, or the npm package with loudcover.draw() in React, Vue and other frameworks.',
+      },
+      {
+        title: 'One cover per page',
+        body: 'With the article name as the seed, every page gets its own drawing, and the terminal saves it as a social-media image.',
+      },
+    ],
+  },
   accounty: {
     es: [
       {
@@ -134,6 +164,10 @@ const challenges: Record<string, Record<Language, string>> = {
   qlinnt: {
     es: 'El escaneo de páginas web fue el principal reto técnico del proyecto. La revisión reúne distintas comprobaciones y necesita presentar sus hallazgos de una forma que permita entender qué se detectó, qué quedó sin verificar y por dónde empezar a corregir.',
     en: 'Scanning websites was the project’s main technical challenge. The review combines different checks and needs to present findings so people can understand what was detected, what remained unverified and where to begin fixing issues.',
+  },
+  loudcover: {
+    es: 'El reto fue que un dibujo al azar se viera hecho a mano y siguiera sirviendo como portada. El mismo ruido mueve cada trazo y arma el grano del papel; la composición aparta las formas principales del lado del título y elige un color de texto legible; y la misma semilla, con la misma escena, paleta y estilo, siempre da el mismo dibujo.',
+    en: 'The challenge was making a random drawing feel hand-made while still working as a cover. The same noise nudges every stroke and builds the paper grain; the composition moves the main shapes away from the title and picks a readable text color; and the same seed, with the same scene, palette and style, always gives the same drawing.',
   },
 };
 export const caseChallenge = (id: string, language: Language) => challenges[id]?.[language];

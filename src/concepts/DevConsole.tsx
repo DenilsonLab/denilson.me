@@ -10,7 +10,7 @@ import {
   CircleHelp,
   Sparkles,
 } from 'lucide-react';
-import { projects } from '@/data/projects';
+import { conceptProjects as projects } from './conceptProjects';
 import { projectPath } from '@/utils/routes';
 import type { Language } from '@/utils/translations';
 import type { PlayCopy } from './playCopy';

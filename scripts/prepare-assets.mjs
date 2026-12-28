@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import sharp from 'sharp';
 await fs.mkdir('public', { recursive: true });
-for (const name of ['karuplan', 'qlinnt']) {
+for (const name of ['karuplan', 'qlinnt', 'loudcover']) {
   for (const width of [480, 800]) {
     await sharp('public/projects/' + name + '-cover.webp')
       .resize({ width })
