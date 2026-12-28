@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { List } from '@phosphor-icons/react';
 import '@fontsource-variable/geologica/full.css';
-import { gamePath, homePath, profilePath, projectsPath, type Page } from '@/utils/routes';
+import { homePath, profilePath, projectsPath, type Page } from '@/utils/routes';
 import { translations } from '@/utils/translations';
 import { BrandMark } from '@/components/common/BrandMark';
 import './site.css';
@@ -40,7 +40,6 @@ export function SiteLayout({
       label: es ? 'Perfil' : 'Profile',
       current: page.kind === 'profile',
     },
-    { href: gamePath(page.language), label: es ? 'Juego' : 'Game', current: page.kind === 'game' },
     { href: home + '#contacto', label: t.nav.contact, current: false },
   ];
   const navigation = links.map((link) => (

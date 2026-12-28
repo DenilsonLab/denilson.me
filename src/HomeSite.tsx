@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   ChatsCircle,
   EnvelopeSimple,
-  GameController,
   GithubLogo,
   LinkedinLogo,
   LockSimple,
@@ -16,7 +15,7 @@ import { ContactSection } from './components/sections/ContactSection';
 import { projects } from './data/projects';
 import { site } from './config/site';
 import { translations } from './utils/translations';
-import { gamePath, profilePath, projectPath, type Page } from './utils/routes';
+import { profilePath, projectPath, type Page } from './utils/routes';
 
 const copy = {
   es: {
@@ -26,7 +25,6 @@ const copy = {
     private: 'privado',
     write: 'Escribirme',
     email: 'Correo',
-    game: 'Jugar Globo de Feria',
     profile: 'Perfil completo',
     clock: 'en Asunción',
     portrait: 'Denilson Arguello',
@@ -38,7 +36,6 @@ const copy = {
     private: 'private',
     write: 'Write to me',
     email: 'Email',
-    game: 'Play Fair Balloon',
     profile: 'Full profile',
     clock: 'in Asunción',
     portrait: 'Denilson Arguello',
@@ -141,7 +138,6 @@ export function HomeSite({ page }: { page: Page }) {
     { href: 'mailto:' + site.email, label: c.email, icon: EnvelopeSimple },
     { href: site.github, label: 'GitHub', icon: GithubLogo, external: true },
     { href: site.linkedin, label: 'LinkedIn', icon: LinkedinLogo, external: true },
-    { href: gamePath(language), label: c.game, icon: GameController },
   ];
 
   return (
