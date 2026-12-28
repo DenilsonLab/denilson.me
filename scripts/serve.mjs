@@ -34,6 +34,12 @@ const server = http.createServer(async (request, response) => {
     response.writeHead(400).end();
     return;
   }
+  // Mirror the exact-path redirects configured for production.
+  const redirect = (config.redirects ?? []).find((rule) => rule.source === pathname);
+  if (redirect) {
+    response.writeHead(redirect.permanent ? 308 : 307, { Location: redirect.destination }).end();
+    return;
+  }
   const relative = pathname === '/' ? 'index.html' : pathname.slice(1).replace(/\/$/, '');
   const candidate = path.resolve(root, relative);
   if (

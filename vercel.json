@@ -3,6 +3,10 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/juego", "destination": "/", "permanent": true },
+    { "source": "/en/game", "destination": "/en", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

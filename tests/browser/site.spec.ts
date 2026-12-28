@@ -7,8 +7,6 @@ const paths = [
   '/en/projects',
   '/perfil',
   '/en/profile',
-  '/juego',
-  '/en/game',
   ...['accounty', 'invoicegen-pro', 'karuplan', 'loudcover', 'qlinnt'].flatMap((slug) => [
     '/proyectos/' + slug,
     '/en/projects/' + slug,
@@ -174,4 +172,15 @@ test('404 and missing assets use genuine error responses; manifest assets have i
   const response = await request.get('/');
   expect(response.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
   expect(response.headers()['x-content-type-options']).toBe('nosniff');
+});
+
+test('the retired game pages redirect permanently to the home page', async ({ request }) => {
+  for (const [from, to] of [
+    ['/juego', '/'],
+    ['/en/game', '/en'],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe(to);
+  }
 });
